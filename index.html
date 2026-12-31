@@ -1471,8 +1471,10 @@ class Room {
     const cos = Math.cos(p.aim), sin = Math.sin(p.aim);
     if (w.type === 'melee') {
       p.swing = { w, kind: p.weapon, t: 0, hit: new Set() };
-      p.kx += cos * w.lunge;
-      p.ky += sin * w.lunge;
+      // Backing away while swinging? Then don't get dragged forward.
+      const lunge = p.vx * cos + p.vy * sin < -20 ? 0 : w.lunge;
+      p.kx += cos * lunge;
+      p.ky += sin * lunge;
       this.emit({ k: 'swing', id: p.id, w: p.weapon });
       return;
     }
@@ -2941,6 +2943,20 @@ touchButton('t-skill', () => {
 });
 $('touch').addEventListener('contextmenu', (e) => e.preventDefault());
 
+// Two thumbs on the glass look like a pinch to Safari, which zooms the page and drops both sticks.
+// During a match, tell it hands off everywhere except real buttons and the results panel.
+const handsOff = (e) => {
+  if (screen !== 'match' || !e.cancelable) return;
+  const el = e.target instanceof Element ? e.target : null;
+  if (el && !el.closest('#touch') && el.closest('button, #result')) return;
+  e.preventDefault();
+};
+for (const kind of ['touchstart', 'touchmove', 'touchend']) document.addEventListener(kind, handsOff, { passive: false });
+for (const kind of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(kind, (e) => { if (screen === 'match') e.preventDefault(); }, { passive: false });
+const viewportTag = document.querySelector('meta[name=viewport]'), viewportBase = viewportTag.content;
+/** Lock the zoom while playing; menus can still be enlarged. */
+function lockZoom() { viewportTag.content = viewportBase + (screen === 'match' && touch.on ? ', maximum-scale=1' : ''); }
+
 function updateTouchAim() {
   const { aim, move } = touch;
   if (performance.now() < touch.hold) { myAim = touch.holdAim; return; }
@@ -3490,7 +3506,7 @@ function drawSwipe(g, x, y, aim, sw, color) {
 // ───────────────────────────── Drawing: the arena ─────────────────────────────
 
 const view = { x: 0, y: 0, s: 1, w: 0, h: 0, dpr: 1, text: 1 };
-const cam = { x: 600, y: 400 };      // what a phone's closer view is centred on
+const cam = { x: 600, y: 400, px: 600, py: 400, dx: 0, dy: 0 };      // phones: centre of the view, the player, and how far the view leans toward the enemy
 
 /**
  * Slow machine? Trade sharpness and particle count for frame rate, one step at a time.
@@ -3520,17 +3536,21 @@ function layoutView() {
     const h = touch.on && box.height > box.width ? box.height - 240 : box.height;
     const fit = Math.max(0.1, Math.min(box.width / CFG.W, h / CFG.H));
     // Small screens get a closer view that follows the player.
-    view.s = touch.on ? Math.max(fit, Math.min(0.66, Math.max(box.width / CFG.W, h / CFG.H))) : fit;
+    view.s = touch.on ? Math.max(fit, Math.min(0.56, Math.max(box.width / CFG.W, h / CFG.H))) : fit;
     view.text = clamp(0.9 / view.s, 1, 1.4);
     const place = (size, world, at) => (world * view.s <= size ? (size - world * view.s) / 2 : clamp(size / 2 - at * view.s, size - world * view.s, 0));
     view.x = place(box.width, CFG.W, cam.x);
     view.y = place(h, CFG.H, cam.y);
     if (touch.on) {
-      // Keep the player out from under the thumb controls, even if that shows some space past the arena's edge.
-      const sx = view.x + cam.x * view.s, corner = clamp((Math.abs(sx - box.width / 2) - (box.width / 2 - 300)) / 60, 0, 1);
-      const below = h < box.height ? 36 : lerp(36, Math.min(184 + box.bottom - $('touch').getBoundingClientRect().bottom, h * 0.7), corner);
-      view.y -= Math.max(0, view.y + cam.y * view.s - (h - below));
-      view.y += Math.max(0, 50 - (view.y + cam.y * view.s));
+      // The thumbs cover both sides of a sideways phone, so the player stays in the strip between them.
+      // Any space past the arena's edge ends up under the controls, where nothing could be seen anyway.
+      if (h === box.height && !pencil.on) {
+        const safe = $('touch').getBoundingClientRect(), lo = safe.left - box.left + 172, hi = safe.right - box.left - 250;
+        const x = view.x + cam.px * view.s;
+        if (hi > lo) view.x += clamp(x, lo, hi) - x;
+      }
+      const y = view.y + cam.py * view.s;
+      view.y += clamp(y, 50, h - 36) - y;
     }
     view.h = h;
   } else {                                       // title and lobby: fill the space beside the panel
@@ -4089,8 +4109,14 @@ function drawMatch(g, now, dt) {
   const focus = world.players.find((p) => p.id === me) || world.players.find((p) => ally(p.id)) || world.players.find((p) => p.id === room.winnerId) || world.players[0];
   if (focus) {
     const k = Math.min(1, dt * (focus.id === me ? 14 : 4));
-    cam.x += (focus.x - cam.x) * k;
-    cam.y += (focus.y - cam.y) * k;
+    cam.px += (focus.x - cam.px) * k;
+    cam.py += (focus.y - cam.py) * k;
+    // Lean toward whoever I'm facing, so an attack shows both of us and not just me.
+    const foe = focus.id === me && touch.foe, lean = Math.min(1, dt * 3);
+    cam.dx += ((foe ? clamp((foe.x - focus.x) * 0.4, -130, 130) : 0) - cam.dx) * lean;
+    cam.dy += ((foe ? clamp((foe.y - focus.y) * 0.4, -130, 130) : 0) - cam.dy) * lean;
+    cam.x = cam.px + cam.dx;
+    cam.y = cam.py + cam.dy;
   }
   touch.near = null;
   if (touch.on && alive && last.ph === 'playing') {
@@ -4333,6 +4359,7 @@ function show(name) {
   if (screen === name) return;
   screen = name;
   document.body.dataset.screen = name;
+  lockZoom();
   releaseAll();
   if (document.activeElement) document.activeElement.blur();
   if (name !== 'match') { showResult(false); $('danger').classList.remove('on'); }
