@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <!-- Lets phones run it full screen from the home screen -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Last Stick">
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
   <title>Last Stick Standing</title>
   <meta name="claude:search" content="A fast top-down stickman battle royale game for two to four players. Pick one of eight characters with their own skill, create or join a room or practise against bots, and fight with ten weapons from bats and spears to grenades while a red storm circle closes in. Dark sketchbook look with bright stick figures. Similar to a small arena brawler or io game.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181c27'/%3E%3Cg fill='none' stroke='%23ffd84d' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='16' cy='8.5' r='4'/%3E%3Cpath d='M16 13v8M9 14l7 2 7-4M11 28l5-7 5 7'/%3E%3C/g%3E%3C/svg%3E">
@@ -19,6 +26,9 @@
   --mark: #ffd84d;
   --storm: #ff5546;
   --heal: #6bf178;
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
   --font: "Bahnschrift", "DIN Alternate", "Avenir Next", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
 }
 
@@ -30,6 +40,7 @@ html, body { height: 100%; }
 body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--desk);
   color: var(--chalk);
   font: 16px/1.45 var(--font);
@@ -59,9 +70,11 @@ body[data-screen="match"] #game { cursor: none; }
   position: absolute;
   top: 0;
   left: 0;
-  width: min(430px, 100%);
+  width: min(calc(430px + var(--sl)), 100%);
   height: 100%;
   padding: clamp(20px, 4.5vh, 48px) 40px;
+  padding-left: max(40px, calc(14px + var(--sl)));
+  padding-bottom: calc(clamp(20px, 4.5vh, 48px) + var(--sb));
   overflow-y: auto;
   background: var(--page);
   border-right: 2px solid var(--rule);
@@ -307,7 +320,7 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -we
 body.touch .key-keys { display: none; }
 body.touch .touch-keys { display: block; }
 body.touch[data-screen="match"] { grid-template-rows: auto minmax(0, 1fr); }
-body.touch[data-screen="match"] #touch { display: block; position: absolute; inset: 0; touch-action: none; }
+body.touch[data-screen="match"] #touch { display: block; position: absolute; inset: 0 var(--sr) var(--sb) var(--sl); touch-action: none; }
 body.show-result #touch { display: none !important; }
 #touch.idle { opacity: .35; }
 body.pencil #touch { display: none !important; }      /* the whole arena is for drawing */
@@ -350,7 +363,7 @@ body.pencil #touch { display: none !important; }      /* the whole arena is for 
 #t-swap { position: absolute; right: 22px; bottom: 176px; touch-action: none; }
 #t-swap[hidden] { display: none; }
 
-body.touch #topbar { min-height: 36px; padding: 2px 10px; gap: 10px; grid-template-columns: 1fr auto 1fr; }
+body.touch #topbar { min-height: 36px; padding: 2px calc(10px + var(--sr)) 2px calc(10px + var(--sl)); gap: 10px; grid-template-columns: 1fr auto 1fr; }
 body.touch #clock { display: flex; gap: 8px; align-items: baseline; min-width: 0; text-align: center; }
 body.touch #clock-time { font-size: 17px; }
 body.touch #clock-note { font-size: 13px; white-space: nowrap; }
@@ -358,7 +371,7 @@ body.touch #fighters { grid-column: auto; gap: 9px; }
 body.touch #fighters span { display: none; }
 body.touch #ping { display: none; }
 body.touch .tool { padding: 6px; font-size: 13px; }
-body.touch #hud { position: absolute; z-index: 1; top: 40px; left: 8px; min-height: 0; padding: 0; gap: 12px; pointer-events: none; }
+body.touch #hud { position: absolute; z-index: 1; top: calc(40px + env(safe-area-inset-top, 0px)); left: calc(8px + var(--sl)); min-height: 0; padding: 0; gap: 12px; pointer-events: none; }
 body.touch #hud #spectating { font-size: 14px; }
 body.touch #hud .dash, body.touch #hud .skill, body.touch #hud .stat-label { display: none; }
 body.touch #hud .bar { width: 90px; }
@@ -368,6 +381,8 @@ body.touch #weapon-icon { width: 48px; height: 24px; }
 body.touch #weapon-name { font-size: 14px; }
 body.touch #feed li { font-size: 13px; }
 body.touch #btn-full { display: inline-block; }
+body.touch #feed { right: calc(14px + var(--sr)); }
+#btn-full[hidden], #home-tip[hidden], body.bots-only .eyebrow, body.bots-only .room-code, body.bots-only #btn-copy { display: none !important; }
 
 @media (max-width: 980px) {
   #btn-full, .stat-label:not(#skill-name), .dash kbd { display: none; }
@@ -381,6 +396,7 @@ body.touch #btn-full { display: inline-block; }
 }
 @media (max-width: 620px) {
   .panel { padding-inline: 22px; }
+  body[data-screen="lobby"] #lobby { padding-inline: 22px; }
   .room-code { font-size: 60px; }
   #topbar { grid-template-columns: 1fr auto; gap: 8px; }
   #fighters { grid-column: 1 / -1; }
@@ -390,6 +406,49 @@ body.touch #btn-full { display: inline-block; }
   body.touch #btn-full { display: none; }
   #heroes { gap: 6px; }
   .keys div { grid-template-columns: 130px 1fr; }
+}
+/* Phones held sideways: everything important without scrolling */
+@media (max-height: 500px) and (min-width: 560px) {
+  #menu, #lobby { padding-top: 14px; padding-bottom: calc(10px + var(--sb)); }
+  #menu { width: min(calc(470px + var(--sl)), 100%); }
+  body[data-screen="menu"] #menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-content: start; }
+  #menu > * { grid-column: 1 / -1; margin: 0; }
+  #menu .logo { grid-column: 1; max-width: 112px; }
+  #menu > .field { grid-column: 2; align-self: end; }
+  #menu .lede { display: none; }
+  #menu > #btn-solo { grid-column: 1; }
+  #menu > #btn-create { grid-column: 2; width: auto; padding-inline: 8px; white-space: normal; font-size: 16px; line-height: 1.15; }
+  #menu .btn { min-height: 44px; }
+  #menu .field input { height: 44px; }
+  #menu .field span { margin-bottom: 2px; }
+  #menu .join { padding-top: 10px; }
+  #menu .note, #menu .error { min-height: 0; font-size: 14px; line-height: 1.3; }
+
+  body[data-screen="lobby"] #lobby {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    gap: 22px;
+    width: 100%;
+    padding-inline: max(20px, calc(12px + var(--sl))) max(20px, calc(12px + var(--sr)));
+    overflow: hidden;
+  }
+  .lobby-side, .lobby-main { min-height: 0; overflow-y: auto; }
+  .lobby-side { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 10px 14px; }
+  .lobby-side > * { flex: 1 0 100%; margin: 0 !important; }
+  .lobby-side .eyebrow { display: none; }
+  .lobby-side .room-code { flex: 0 0 auto; font-size: 42px; }
+  .lobby-side .invite { flex: 1 1 150px; }
+  .invite p { margin-top: 4px; font-size: 13px; line-height: 1.3; }
+  #modes button { min-height: 38px; }
+  #slots canvas { width: min(100%, 62px); margin: 0 auto; }
+  #slots b { margin-top: 2px; }
+  #slots small { font-size: 12px; line-height: 1.25; }
+  #btn-start { position: sticky; bottom: 0; order: 1; }
+  #lobby-note:empty { display: none; }
+  #lobby-note, #btn-lobby-leave { order: 2; }
+  #lobby h2 { margin-bottom: 8px; font-size: 20px; }
+  .hero-info { min-height: 0; }
 }
 @media (max-height: 480px) {
   #result { padding: 12px 22px 8px; }
@@ -461,6 +520,7 @@ body.touch #btn-full { display: inline-block; }
       </form>
 
       <p id="menu-error" class="error" role="alert"></p>
+      <p id="home-tip" class="note" hidden>For full screen on iPhone: tap Share, then Add to Home Screen.</p>
     </section>
 
     <!-- Lobby -->
@@ -3465,9 +3525,16 @@ function layoutView() {
     const place = (size, world, at) => (world * view.s <= size ? (size - world * view.s) / 2 : clamp(size / 2 - at * view.s, size - world * view.s, 0));
     view.x = place(box.width, CFG.W, cam.x);
     view.y = place(h, CFG.H, cam.y);
+    if (touch.on) {
+      // Keep the player out from under the thumb controls, even if that shows some space past the arena's edge.
+      const sx = view.x + cam.x * view.s, corner = clamp((Math.abs(sx - box.width / 2) - (box.width / 2 - 300)) / 60, 0, 1);
+      const below = h < box.height ? 36 : lerp(36, Math.min(184 + box.bottom - $('touch').getBoundingClientRect().bottom, h * 0.7), corner);
+      view.y -= Math.max(0, view.y + cam.y * view.s - (h - below));
+      view.y += Math.max(0, 50 - (view.y + cam.y * view.s));
+    }
     view.h = h;
   } else {                                       // title and lobby: fill the space beside the panel
-    const left = box.width > 760 ? 430 : 0, w = box.width - left;
+    const left = box.width > 760 ? $('menu').offsetWidth || 430 : 0, w = box.width - left;
     view.text = 1;
     view.s = Math.max(w / CFG.W, box.height / CFG.H);
     view.x = left + (w - CFG.W * view.s) / 2;
@@ -3845,10 +3912,10 @@ function drawBits(g, dt) {
 
 /** Arrows at the edge of a phone's closer view, pointing at fighters outside it. */
 function drawOffscreen(g, players) {
-  const pad = 18 / view.s, l = -view.x / view.s, t = -view.y / view.s, r = l + view.w / view.s, b = t + view.h / view.s;
+  const pad = 18 / view.s, l = -view.x / view.s, t = -view.y / view.s, r = l + view.w / view.s, b = t + view.h / view.s, head = 48 / view.s;     // below the health bar
   for (const p of players) {
     if (p.id === me || (p.x > l && p.x < r && p.y > t && p.y < b)) continue;
-    const x = clamp(p.x, l + pad, r - pad), y = clamp(p.y, t + pad, b - pad);
+    const x = clamp(p.x, l + pad, r - pad), y = clamp(p.y, t + head, b - pad);
     g.save();
     g.translate(x, y);
     g.rotate(Math.atan2(p.y - y, p.x - x));
@@ -4376,6 +4443,7 @@ function drawMaps(host) {
 }
 
 function renderLobby() {
+  document.body.classList.toggle('bots-only', !!socket.solo);
   const host = room.hostId === me, n = room.players.length;
   setText($('lobby-code'), room.code);
   setText($('invite-hint'), !host ? '' : socket.solo ? 'Bots only. Leave and create a room to play with friends.' : socket.online ? (socket.status === 'direct' ? HOSTED ? 'Send friends the invite link. Keep this tab open: it runs the game.' : 'Friends open the same game file and type this code. Keep this tab open: it runs the game.' : 'Friends open this same page and pick your room, or type the code. Keep this tab open: it runs the game.')
@@ -4607,6 +4675,10 @@ $('btn-copy').onclick = async () => {
 function toggleMute() { sound.toggle(); setText($('btn-mute'), sound.muted ? 'Sound off' : 'Sound on'); }
 $('btn-mute').onclick = (e) => { toggleMute(); e.currentTarget.blur(); };
 setText($('btn-mute'), sound.muted ? 'Sound off' : 'Sound on');
+// iPhones have no full-screen button for web pages; the home screen is their way in.
+$('btn-full').hidden = !document.fullscreenEnabled;
+const onIPhone = /iPhone|iPod/.test(navigator.userAgent), installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+$('home-tip').hidden = !onIPhone || installed || !!document.fullscreenEnabled || !/^https?:$/.test(location.protocol) || !!(window.claude && window.claude.use);
 $('btn-full').onclick = (e) => {
   e.currentTarget.blur();
   if (document.fullscreenElement) document.exitFullscreen();
