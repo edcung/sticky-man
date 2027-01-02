@@ -2858,64 +2858,127 @@ function useTouch(on) {
 useTouch(COARSE);
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') useTouch(true); else if (e.pointerType === 'mouse' && !COARSE) useTouch(false); }, true);
 
-function releaseSticks() {
-  for (const [stick, el] of [[touch.move, 't-move-base'], [touch.aim, 't-aim']]) {
-    stick.id = null;
-    stick.x = stick.y = 0;
-    $(el).classList.remove('live');
-    $(el).firstElementChild.style.transform = '';
-  }
-  touch.aim.dragged = false;
-}
+const sticks = [];
+function releaseSticks() { for (const k of sticks) k.end(false); }
 
-/** A thumb stick. `zone` is where a touch may start; `base` is the ring that gets drawn. */
+/**
+ * A thumb stick. `zone` is where a finger may start; `base` is the ring that gets drawn.
+ *
+ * Safari sometimes never reports that a finger was lifted. Every touch event does carry the list of
+ * fingers really on the glass, though, so syncSticks() checks against that list each time: a stick
+ * whose finger is gone lets go, and can never stay jammed or refuse the next finger.
+ */
 function stick(state, zone, base, floating, onEnd) {
   const knob = base.firstElementChild, REACH = 46;
   let ox = 0, oy = 0;
-  const track = (e) => {
-    let x = (e.clientX - ox) / REACH, y = (e.clientY - oy) / REACH;
-    const d = Math.hypot(x, y);
-    if (d > 1) { x /= d; y /= d; }
-    state.x = x;
-    state.y = y;
-    if (d > 0.3) state.dragged = true;
-    knob.style.transform = `translate(${x * REACH}px, ${y * REACH}px)`;
+  const place = () => {
+    const box = zone.getBoundingClientRect();
+    base.style.left = `${ox - box.left}px`;
+    base.style.top = `${oy - box.top}px`;
   };
+  const self = {
+    state,
+    zone,
+    /** Same finger again after a false alarm: carry on from the same centre. */
+    resume(id) {
+      state.id = id;
+      state.dragged = false;
+      state.since = performance.now();
+      base.classList.add('live');
+      if (floating) place();
+    },
+    begin(id, x, y) {
+      state.id = id;
+      state.x = state.y = 0;
+      state.since = performance.now();
+      state.dragged = false;
+      base.classList.add('live');
+      if (floating) {                            // the ring appears under the thumb
+        ox = x;
+        oy = y;
+        place();
+      } else {
+        const box = base.getBoundingClientRect();
+        ox = box.left + box.width / 2;
+        oy = box.top + box.height / 2;
+      }
+    },
+    track(cx, cy) {
+      let x = (cx - ox) / REACH, y = (cy - oy) / REACH;
+      const d = Math.hypot(x, y);
+      if (d > 1) {
+        x /= d;
+        y /= d;
+        // The ring trails a thumb that wanders off, so turning back responds at once.
+        if (floating) { ox = cx - x * REACH; oy = cy - y * REACH; place(); }
+      }
+      state.x = x;
+      state.y = y;
+      if (d > 0.3) state.dragged = true;
+      knob.style.transform = `translate(${x * REACH}px, ${y * REACH}px)`;
+    },
+    /** `lifted`: the player let go on purpose, as opposed to the touch being lost. */
+    end(lifted) {
+      if (state.id === null) return;
+      if (lifted && onEnd) onEnd();
+      state.id = null;
+      state.x = state.y = 0;
+      state.dragged = false;
+      base.classList.remove('live');
+      knob.style.transform = '';
+      if (floating) base.style.left = base.style.top = '';
+    },
+  };
+  sticks.push(self);
+
+  zone.addEventListener('touchstart', (e) => {
+    syncSticks(e);
+    const t = e.changedTouches[0];
+    if (state.id === null) self.begin(t.identifier, t.clientX, t.clientY);
+  }, { passive: false });
+  // A stylus on a touch screen arrives as pointer events only.
   zone.addEventListener('pointerdown', (e) => {
-    if (state.id !== null) return;
-    e.preventDefault();
+    if (e.pointerType !== 'pen' || state.id !== null) return;
     zone.setPointerCapture(e.pointerId);
-    state.id = e.pointerId;
-    state.since = performance.now();
-    state.dragged = false;
-    base.classList.add('live');
-    if (floating) {                              // the ring appears under the thumb
-      const box = zone.getBoundingClientRect();
-      ox = e.clientX;
-      oy = e.clientY;
-      base.style.left = `${ox - box.left}px`;
-      base.style.top = `${oy - box.top}px`;
-    } else {
-      const box = base.getBoundingClientRect();
-      ox = box.left + box.width / 2;
-      oy = box.top + box.height / 2;
-    }
-    if (floating) track(e);
+    self.begin(`pen${e.pointerId}`, e.clientX, e.clientY);
   });
-  zone.addEventListener('pointermove', (e) => { if (e.pointerId === state.id) track(e); });
-  const end = (e) => {
-    if (e.pointerId !== state.id) return;
-    if (onEnd && e.type === 'pointerup') onEnd();
-    state.id = null;
-    state.x = state.y = 0;
-    state.dragged = false;
-    base.classList.remove('live');
-    knob.style.transform = '';
-    if (floating) base.style.left = base.style.top = '';
-  };
-  zone.addEventListener('pointerup', end);
-  zone.addEventListener('pointercancel', end);
+  zone.addEventListener('pointermove', (e) => { if (state.id === `pen${e.pointerId}`) self.track(e.clientX, e.clientY); });
+  for (const kind of ['pointerup', 'pointercancel']) zone.addEventListener(kind, (e) => { if (state.id === `pen${e.pointerId}`) self.end(kind === 'pointerup'); });
 }
+
+/** Match every stick to the fingers that are actually down. */
+let lastTouch = 0;
+function syncSticks(e) {
+  lastTouch = performance.now();
+  for (const k of sticks) {
+    if (k.state.id === null && e.type === 'touchmove') {
+      const back = [...e.touches].find((t) => k.zone.contains(t.target));
+      if (back) k.resume(back.identifier);
+    }
+    const { id } = k.state;
+    if (typeof id !== 'number') continue;
+    const same = (t) => t.identifier === id, finger = [...e.touches].find(same);
+    if (finger) k.track(finger.clientX, finger.clientY);
+    else k.end(e.type === 'touchend' && [...e.changedTouches].some(same));
+  }
+}
+for (const kind of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(kind, syncSticks, { capture: true, passive: true });
+
+// Two backups for when the lift is lost and no other finger comes along to reveal it.
+// 1. The same lift is also reported as a pointer event; either one will do.
+const pointersDown = new Set();
+const dropTouches = () => { for (const k of sticks) if (typeof k.state.id === 'number') k.end(false); };
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') pointersDown.add(e.pointerId); }, true);
+addEventListener('pointerup', (e) => {
+  if (!pointersDown.delete(e.pointerId) || pointersDown.size) return;
+  const at = performance.now();
+  setTimeout(() => { if (!pointersDown.size && lastTouch <= at) dropTouches(); }, 80);
+}, true);
+addEventListener('pointercancel', (e) => pointersDown.delete(e.pointerId), true);
+// 2. A real thumb is never perfectly still. After 1.5 s of total silence, let go; if the finger
+//    was there after all, its next tiny movement picks the stick straight back up.
+setInterval(() => { if (performance.now() - lastTouch > 1500) dropTouches(); }, 250);
+
 stick(touch.move, $('t-move'), $('t-move-base'), true);
 stick(touch.aim, $('t-aim'), $('t-aim'), false, () => {
   const p = mine(), a = touch.aim, far = Math.hypot(a.x, a.y) > 0.3;
@@ -4150,7 +4213,7 @@ function drawMatch(g, now, dt) {
   const wasOn = pencil.on;
   pencil.on = !!pen && last.ph === 'playing';
   pencil.cd = pen ? pen[3] : 0;
-  if (pencil.on && !wasOn) { pencil.from = pencil.id = null; pencil.x = pred.x || 600; pencil.y = pred.y || 400; }
+  if (pencil.on && !wasOn) { releaseAll(); pencil.from = pencil.id = null; pencil.x = pred.x || 600; pencil.y = pred.y || 400; }
   document.body.classList.toggle('pencil', pencil.on);
   for (const p of world.pencils) if (!meNow || p[0] !== meNow.color) drawPencil(g, p[1], p[2], tintOf(p[0]), now, false);
   if (pencil.on) {
@@ -4369,6 +4432,7 @@ function show(name) {
 function showResult(on) {
   clearTimeout(resultTimer);
   document.body.classList.toggle('show-result', on);
+  if (on) releaseAll();
 }
 
 function resetRound() {
